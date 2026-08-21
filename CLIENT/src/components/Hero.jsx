@@ -81,7 +81,8 @@ const Hero = () => {
           </h1>
           
           <div className="text-xl sm:text-2xl lg:text-3xl text-gray-400 font-light flex flex-wrap justify-center md:justify-start items-center gap-2">
-            <span>Full Stack Developer building</span>
+            <span className="bg-gradient-to-r from-teal-200 via-emerald-300 to-teal-400 bg-clip-text text-transparent font-medium drop-shadow-sm">Full Stack Developer</span>
+            <span>building</span>
             <span className="text-teal-400 font-medium inline-block w-32 text-left">
               <AnimatePresence mode="wait">
                 <motion.span
@@ -115,6 +116,19 @@ const Hero = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
               Download Resume
+            </a>
+            <a 
+              href="#projects"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white/5 backdrop-blur-sm border border-teal-500/30 hover:border-teal-400 hover:bg-teal-500/10 text-teal-300 font-semibold rounded-full transition-all duration-300 hover:shadow-[0_0_20px_rgba(45,212,191,0.2)] transform hover:-translate-y-1 clickable group"
+            >
+              View Projects
+              <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
             </a>
           </motion.div>
         </div>

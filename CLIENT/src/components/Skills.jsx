@@ -84,11 +84,11 @@ const Skills = () => {
           {skillCategories.map((category, idx) => (
             <motion.div
               key={idx}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, x: idx % 2 === 0 ? -50 : 50, rotate: idx % 2 === 0 ? -2 : 2 }}
+              whileInView={{ opacity: 1, x: 0, rotate: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: idx * 0.15 }}
-              className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all duration-300 hover:border-teal-500/30"
+              transition={{ duration: 0.6, type: "spring", bounce: 0.4, delay: idx * 0.1 }}
+              className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all duration-300 hover:border-teal-500/50 hover:shadow-[0_0_30px_rgba(20,184,166,0.15)] group"
             >
               <h3 className="text-xl font-bold mb-6 text-teal-300 font-display border-b border-white/10 pb-3">
                 {category.title}
@@ -99,7 +99,7 @@ const Skills = () => {
                   <motion.span
                     key={i}
                     whileHover={{ scale: 1.05, y: -2 }}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-black/40 text-gray-200 border border-teal-500/20 rounded-lg shadow-sm hover:border-teal-400 hover:text-white transition-colors cursor-default"
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-black/40 text-gray-200 border border-teal-500/20 rounded-lg shadow-sm hover:border-teal-400 hover:text-white hover:bg-teal-500/10 hover:shadow-[0_0_15px_rgba(20,184,166,0.4)] transition-all duration-300 cursor-default"
                   >
                     <span className="text-lg flex items-center justify-center drop-shadow-sm">{skillIcons[skill]}</span>
                     {skill}

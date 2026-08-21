@@ -10,8 +10,8 @@ const experiences = [
     duration: "Jun 2025 – Jul 2025",
     location: "Agartala, Tripura",
     description: [
-      "Developed an Optical Character Recognition (OCR) model using Machine Learning (Neural Network) for the under-resourced Chakma script.",
-      "Engineered an end-to-end training pipeline using Python, Tesseract, and OpenCV to iteratively fine-tune a custom OCR model, achieving a final accuracy of 90.3%.",
+      <>Developed an <strong className="text-teal-300 font-semibold">Optical Character Recognition (OCR)</strong> model using <strong className="text-teal-300 font-semibold">Machine Learning (Neural Network)</strong> for the under-resourced Chakma script.</>,
+      <>Engineered an end-to-end training pipeline using Python, Tesseract, and OpenCV to iteratively fine-tune a custom OCR model, achieving a final accuracy of <strong className="text-teal-300 font-semibold">90.3%</strong>.</>,
     ],
     tech: ["Tesseract-OCR", "Tesstrain", "Python", "Shell-Scripting"],
     logo: nicLogo,
@@ -24,8 +24,8 @@ const experiences = [
     duration: "Dec 2024 – Jan 2025",
     location: "Agartala, Tripura",
     description: [
-      "Developed a Real-time web-chat Application for organizational use.",
-      "Implemented WebSocket-based real-time communication with local DB.",
+      <>Developed a <strong className="text-teal-300 font-semibold">Real-time web-chat</strong> Application for organizational use.</>,
+      <>Implemented <strong className="text-teal-300 font-semibold">WebSocket-based</strong> real-time communication with local DB.</>,
     ],
     tech: ["Express.js", "React.js", "Socket.IO", "Tailwind CSS", "MongoDB"],
     logo: ongcLogo,
@@ -78,7 +78,7 @@ const Experience = () => {
               className="relative pl-8 md:pl-0"
             >
               {/* Timeline Dot */}
-              <div className="absolute -left-[41px] md:-left-[41px] top-1 h-5 w-5 rounded-full bg-[#030712] shadow-[0_0_10px_rgba(20,184,166,0.8)] border-4 border-teal-500 z-10" />
+              <div className="absolute -left-[41px] md:-left-[41px] top-1 h-5 w-5 rounded-full bg-[#030712] shadow-[0_0_15px_rgba(20,184,166,0.8)] border-4 border-teal-500 z-10 group-hover:scale-125 group-hover:shadow-[0_0_25px_rgba(20,184,166,1)] transition-all duration-300" />
               
               {/* Content Card */}
               <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 md:p-8 hover:bg-white/10 hover:border-teal-400/50 transition-all duration-300 group">
