@@ -1,8 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Mozilla+Headline:wght@200..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
-html,
-body, * {
-  cursor: none !important;
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Base cursor styling - keeping custom cursor for fine pointers */
+@media (pointer: fine) {
+  html, body, * {
+    cursor: none !important;
+  }
 }
 
 @keyframes pulse {
@@ -11,18 +18,23 @@ body, * {
 }
 
 #root {
-  background-color: black;
+  background-color: #030712; /* Very dark modern blue/black */
+  color: #f3f4f6;
 }
 
 @theme {
-  --font-family-mozilla-headline: "Mozilla Headline", sans-serif;
+  --font-family-sans: "Inter", sans-serif;
+  --font-family-display: "Outfit", sans-serif;
+  --font-family-mono: "JetBrains Mono", monospace;
 }
+
+/* Scrollbar overhaul for premium feel */
 *::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 
 *::-webkit-scrollbar-track {
-  background: #0f0f0f;
+  background: rgba(3, 7, 18, 0.8);
 }
 
 *::-webkit-scrollbar-thumb {

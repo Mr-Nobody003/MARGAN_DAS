@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { useInView } from "framer-motion";
+import { useInView, motion } from "framer-motion";
 
 const Contact = () => {
   const ref = useRef(null);
@@ -44,25 +44,38 @@ const Contact = () => {
     <section
       ref={ref}
       id="contact"
-      className="snap-start min-h-screen py-24 px-4 sm:px-8 bg-black text-teal-400 font-mono text-center flex flex-col justify-center items-center"
+      className="snap-start scroll-mt-28 min-h-screen pt-4 pb-12 px-6 sm:px-12 bg-[#030712] font-sans text-center flex flex-col justify-center items-center relative overflow-hidden"
     >
-      <h2 className="text-3xl sm:text-4xl font-bold mb-8 border-b border-teal-400 pb-2">
-        Contact Me
-      </h2>
+      <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_bottom,rgba(20,184,166,0.1)_0%,transparent_60%)] pointer-events-none" />
+      
+      <div className="relative z-10 max-w-2xl bg-white/5 backdrop-blur-md border border-white/10 p-10 md:p-16 rounded-3xl shadow-2xl">
+        <motion.h2 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="text-4xl md:text-5xl font-bold mb-8 font-display tracking-tight text-white"
+        >
+          Let's <span className="text-teal-400">Connect</span>
+        </motion.h2>
 
-      <p className="text-base sm:text-lg max-w-xl mx-auto mb-4 whitespace-pre-wrap text-teal-300">
-        {typedText}
-        {isInView && typedText.length < fullText.length && (
-          <span className="animate-pulse text-teal-500">|</span>
-        )}
-      </p>
+        <p className="text-base sm:text-lg text-gray-300 mb-8 whitespace-pre-wrap leading-relaxed">
+          {typedText}
+          {isInView && typedText.length < fullText.length && (
+            <span className="animate-pulse text-teal-400">|</span>
+          )}
+        </p>
 
-      <p className="text-lg sm:text-xl font-medium text-teal-200">
-        {typedEmail}
-        {isInView && typedEmail.length < email.length && (
-          <span className="animate-pulse text-teal-500">|</span>
-        )}
-      </p>
+        <a 
+          href={`mailto:${email}`}
+          className="inline-block px-8 py-4 bg-teal-500 hover:bg-teal-400 text-black font-semibold rounded-full shadow-[0_0_15px_rgba(20,184,166,0.4)] hover:shadow-[0_0_25px_rgba(20,184,166,0.6)] transition-all duration-300 hover:scale-105"
+        >
+          {typedEmail}
+          {isInView && typedEmail.length < email.length && (
+            <span className="animate-pulse opacity-50">|</span>
+          )}
+        </a>
+      </div>
     </section>
   );
 };

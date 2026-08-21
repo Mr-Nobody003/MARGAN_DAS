@@ -8,13 +8,13 @@ import Navbar from './Navbar';
 import Experience from './Experience';
 const MainContent = () => {
   return (
-    <main className="font-sans h-screen overflow-y-scroll snap-y snap-mandatory relative">
+    <main className="font-sans relative scroll-smooth">
       <Navbar />
       <Hero />
       <About />
-      <Skills />
-      <Projects />
       <Experience />
+      <Projects />
+      <Skills />
       <Contact />
       <Footer />
     </main>

@@ -1,83 +1,112 @@
-import { useEffect, useState, useRef } from "react";
-import { useInView } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
+import { 
+  SiCplusplus, SiC, SiPython, SiJavascript, SiTypescript, SiMongodb, SiMysql,
+  SiReact, SiExpress, SiTailwindcss, SiSocketdotio, SiOpencv, SiPytorch,
+  SiGit, SiGithub, SiLinux, SiDocker, SiPostman
+} from "react-icons/si";
+import { FaDatabase, FaBrain, FaEye, FaRobot, FaSearch, FaFileAlt, FaBolt, FaCalculator, FaAws } from "react-icons/fa";
+import { VscVscode } from "react-icons/vsc";
+
+const skillIcons = {
+  "C++": <SiCplusplus color="#00599C" />,
+  "C": <SiC color="#A8B9CC" />,
+  "Python": <SiPython color="#3776AB" />,
+  "JavaScript": <SiJavascript color="#F7DF1E" />,
+  "TypeScript": <SiTypescript color="#3178C6" />,
+  "MySQL": <SiMysql color="#4479A1" />,
+  "MongoDB": <SiMongodb color="#47A248" />,
+  "React.js": <SiReact color="#61DAFB" />,
+  "Express.js": <SiExpress color="#ffffff" />,
+  "Tailwind CSS": <SiTailwindcss color="#06B6D4" />,
+  "Socket.IO": <SiSocketdotio color="#ffffff" />,
+  "OpenCV": <SiOpencv color="#5C3EE8" />,
+  "PyTorch": <SiPytorch color="#EE4C2C" />,
+  "Computer-Vision": <FaEye color="#14b8a6" />,
+  "ResNet18": <FaBrain color="#FF6F00" />,
+  "YOLOv8": <FaBrain color="#FF6F00" />,
+  "TF-IDF": <FaFileAlt color="#00bcd4" />,
+  "Cosine Similarity": <FaCalculator color="#00bcd4" />,
+  "Machine Learning": <FaRobot color="#FF6F00" />,
+  "Git": <SiGit color="#F05032" />,
+  "GitHub": <SiGithub color="#ffffff" />,
+  "Linux": <SiLinux color="#FCC624" />,
+  "Docker": <SiDocker color="#2496ED" />,
+  "Postman": <SiPostman color="#FF6C37" />,
+  "ThunderClient": <FaBolt color="#FFB700" />,
+  "VS Code": <VscVscode color="#007ACC" />,
+  "AWS EC2": <FaAws color="#FF9900" />,
+  "Tesseract-OCR": <FaSearch color="#ffffff" />,
+};
+
+const skillCategories = [
+  {
+    title: "Languages",
+    skills: ["C++", "C", "Python", "JavaScript", "TypeScript", "MySQL", "MongoDB"],
+  },
+  {
+    title: "Frameworks & Libraries",
+    skills: ["React.js", "Express.js", "Tailwind CSS", "Socket.IO", "OpenCV", "PyTorch"],
+  },
+  {
+    title: "AI & ML",
+    skills: ["Computer-Vision", "ResNet18", "YOLOv8", "TF-IDF", "Cosine Similarity", "Machine Learning"],
+  },
+  {
+    title: "Tools & Platforms",
+    skills: ["Git", "GitHub", "Linux", "Docker", "AWS EC2", "Postman", "ThunderClient", "VS Code", "Tesseract-OCR"],
+  },
+];
 
 const Skills = () => {
   const sectionRef = useRef(null);
-  const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
-
-  // const skills = ["React", "Tailwind", "Node.js", "C++", "MongoDB", "MySQL"];
-  const skills = [
-    "C++",
-    "C",
-    "Python",
-    "Shell Scripting",
-    "HTML",
-    "CSS",
-    "JavaScript",
-    "MySQL",
-    "MongoDB",
-    "React.Js",
-    "Tailwind CSS",
-    "Express.js",
-    "Socket.io",
-    "wxWidgets",
-    "OpenCV",
-    "Docker",
-    "GIT",
-    "Postman",
-    "ThunderClient",
-    "Tesseract-OCR",
-  ];
-  const [typedSkills, setTypedSkills] = useState(Array(skills.length).fill(""));
-
-  useEffect(() => {
-    if (isInView) {
-      skills.forEach((skill, i) => {
-        let charIndex = 0;
-        const delay = i * 200;
-
-        setTimeout(() => {
-          const interval = setInterval(() => {
-            setTypedSkills((prev) => {
-              const updated = [...prev];
-              updated[i] = skill.slice(0, charIndex + 1);
-              return updated;
-            });
-            charIndex++;
-            if (charIndex === skill.length) clearInterval(interval);
-          }, 50);
-        }, delay);
-      });
-    }
-  }, [isInView]);
 
   return (
     <section
       id="skills"
       ref={sectionRef}
-      className="relative snap-start min-h-screen py-24 px-4 sm:px-8 bg-black text-teal-400 font-mono text-center flex flex-col justify-center items-center"
+      className="snap-start scroll-mt-28 min-h-screen pt-4 pb-12 px-6 sm:px-12 bg-[#030712] relative overflow-hidden font-sans"
     >
-      {/* Grid Background Overlay */}
-      <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,rgba(20,184,166,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(20,184,166,0.15)_1px,transparent_1px)] bg-[size:40px_40px]" />
-      <div className="absolute inset-0 z-0 bg-gradient-to-br from-teal-900 via-black to-red-900 opacity-40" />
-      <div className="absolute inset-0 z-0 pointer-events-none mix-blend-overlay opacity-[0.08] bg-[linear-gradient(to_bottom,rgba(255,255,255,0.2)_1px,transparent_1px)] bg-[size:100%_3px]" />
-      <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(0,255,200,0.15)_0%,transparent_70%)]" />
-      <div className="relative z-10">
-        <h2 className="text-3xl sm:text-4xl font-bold mb-10 border-b border-teal-400 pb-2">
-          Skills
-        </h2>
+      <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top,rgba(20,184,166,0.05)_0%,transparent_60%)] pointer-events-none" />
+      
+      <div className="relative z-10 w-full max-w-5xl mx-auto">
+        <motion.h2
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="text-4xl md:text-5xl font-bold mb-8 text-center font-display tracking-tight text-white"
+        >
+          Technical <span className="text-teal-400">Skills</span>
+        </motion.h2>
 
-        <div className="flex flex-wrap justify-center gap-4 max-w-4xl">
-          {typedSkills.map((skill, index) => (
-            <span
-              key={index}
-              className="px-4 py-2 text-sm sm:text-base bg-[#0f0f0f] text-teal-300 border border-teal-600 rounded-full shadow hover:shadow-teal-400/40 transition hover:-translate-y-2 hover:border-teal-200"
+        <div className="grid gap-4 md:grid-cols-2">
+          {skillCategories.map((category, idx) => (
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: idx * 0.15 }}
+              className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all duration-300 hover:border-teal-500/30"
             >
-              {skill}
-              {isInView && skill.length < skills[index].length && (
-                <span className="animate-pulse text-teal-500 hover:text-teal-200">|</span>
-              )}
-            </span>
+              <h3 className="text-xl font-bold mb-6 text-teal-300 font-display border-b border-white/10 pb-3">
+                {category.title}
+              </h3>
+              
+              <div className="flex flex-wrap gap-3">
+                {category.skills.map((skill, i) => (
+                  <motion.span
+                    key={i}
+                    whileHover={{ scale: 1.05, y: -2 }}
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-black/40 text-gray-200 border border-teal-500/20 rounded-lg shadow-sm hover:border-teal-400 hover:text-white transition-colors cursor-default"
+                  >
+                    <span className="text-lg flex items-center justify-center drop-shadow-sm">{skillIcons[skill]}</span>
+                    {skill}
+                  </motion.span>
+                ))}
+              </div>
+            </motion.div>
           ))}
         </div>
       </div>

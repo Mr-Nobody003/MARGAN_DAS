@@ -67,50 +67,69 @@ const Hero = () => {
       <section
         ref={heroRef}
         id="hero"
-        className="relative snap-start min-h-screen flex flex-col-reverse md:flex-row items-center justify-between px-6 bg-gradient-to-b from-[#0f0f0f] via-[#0d1b1e] to-black overflow-hidden"
+        className="relative snap-start min-h-screen flex flex-col md:flex-row items-center justify-center md:justify-between px-6 pt-28 md:pt-0 bg-[#030712] overflow-hidden font-sans"
       >
-        {/* Grid Background Overlay */}
-        <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,rgba(20,184,166,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(20,184,166,0.15)_1px,transparent_1px)] bg-[size:40px_40px]" />
-        <div className="absolute inset-0 z-0 bg-gradient-to-br from-teal-900 via-black to-red-900 opacity-40 " />
+        {/* Subtle Background Glow */}
+        <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_right,rgba(45,212,191,0.15)_0%,transparent_50%)] pointer-events-none" />
+        <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_bottom_left,rgba(225,29,72,0.1)_0%,transparent_50%)] pointer-events-none" />
 
         {/* Text content */}
-        <div className="relative z-10 text-center md:text-left max-w-xl md:mt-6 mt-0 md:ml-[20%]">
-          <h1 className="text-4xl sm:text-6xl font-bold font-family-mozilla-headline text-teal-400">
+        <div className="relative z-10 text-center md:text-left max-w-2xl md:mt-6 mt-0 md:ml-[15%]">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-display tracking-tight text-white mb-6">
             {displayedText}
-            <span className="animate-pulse text-red-400">|</span>
+            <span className="animate-pulse text-teal-400">|</span>
           </h1>
-          <h2 className="mt-4 font-family-mozilla-headline text-lg sm:text-3xl text-teal-300">
-            Full Stack Developer building{" "}
-          </h2>
-          <span className="text-4xl sm:text-6xl font-family-mozilla-headline  text-red-400 ">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={words[wordIndex]}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-              >
-                {words[wordIndex]}
-              </motion.span>
-            </AnimatePresence>
-          </span>{" "}
-          <h2 className=" text-lg font-family-mozilla-headline sm:text-3xl text-teal-300">
-            web solutions.{" "}
-          </h2>
+          
+          <div className="text-xl sm:text-2xl lg:text-3xl text-gray-400 font-light flex flex-wrap justify-center md:justify-start items-center gap-2">
+            <span>Full Stack Developer building</span>
+            <span className="text-teal-400 font-medium inline-block w-32 text-left">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={words[wordIndex]}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                  className="inline-block"
+                >
+                  {words[wordIndex]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <span>solutions.</span>
+          </div>
+
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 1 }}
+            className="mt-10 flex gap-4 justify-center md:justify-start"
+          >
+            <a 
+              href="https://drive.google.com/file/d/1eOfwo5KP9q5KX-3Zs9vxLahyeliUjxUT/view" 
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-teal-500 hover:bg-teal-400 text-black font-semibold rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(20,184,166,0.4)] hover:shadow-[0_0_25px_rgba(45,212,191,0.6)] transform hover:-translate-y-1 clickable"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download Resume
+            </a>
+          </motion.div>
         </div>
 
         {/* Robot */}
-        <div className="w-full md:w-1/2 h-[500px] md:h-[500px] relative z-10 flex justify-center items-center md:-mr-[5%]">
+        <div className="w-full md:w-1/2 h-[300px] md:h-[600px] relative z-10 flex justify-center items-center mt-8 md:mt-0">
           {!isLoaded && (
-            <div className="text-teal-400 justify-center items-center animate-pulse">
-              Loading Robot...
+            <div className="text-teal-400 font-mono text-sm animate-pulse">
+              Initializing 3D Module...
             </div>
           )}
 
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
-            animate={isLoaded ? { opacity: 1, scale: 1.5 } : {}}
+            animate={isLoaded ? { opacity: 1, scale: 1.2 } : {}}
             transition={{ duration: 1.2, ease: "easeOut" }}
             className="w-full h-full flex justify-center items-center"
           >
@@ -120,24 +139,17 @@ const Hero = () => {
             />
           </motion.div>
         </div>
-        {/* scroll icon */}
-        {/* <div className="absolute bottom-0 left-0 right-0 z-10 flex justify-center">
-          <motion.div
-            className="absolute bottom-6 text-teal-400 text-sm flex flex-col items-center"
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          >
-            <span>Scroll Down</span>
-
-            
-            <div className="w-1 h-4 bg-teal-400 rounded-full -mb-2" />
-
-            <div className="relative flex justify-center m-0">
-              <div className="w-4 h-4 border-b-3 border-r-3 border-teal-400 rotate-45"></div>
-            </div>
-          </motion.div>
-        </div> 
-        */}
+        
+        {/* Scroll Indicator */}
+        <motion.div 
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 hidden md:flex flex-col items-center opacity-50 hover:opacity-100 transition-opacity cursor-pointer"
+          animate={{ y: [0, 10, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          onClick={() => aboutRef.current?.scrollIntoView({ behavior: "smooth" })}
+        >
+          <span className="text-xs font-mono text-teal-400 mb-2 tracking-widest uppercase">Scroll</span>
+          <div className="w-px h-12 bg-gradient-to-b from-teal-400 to-transparent" />
+        </motion.div>
       </section>
 
       <div ref={aboutRef} />
