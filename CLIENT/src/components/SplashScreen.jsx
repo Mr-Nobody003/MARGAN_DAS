@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 
 const asciiM = [
@@ -9,69 +10,83 @@ const asciiM = [
   "╚═╝     ╚═╝",
 ];
 
-const SplashScreen = ({ doodles }) => {
+const SplashScreen = () => {
+  const glyphs = useMemo(() => {
+    const isSmall = typeof window !== "undefined" && window.innerWidth < 640;
+    const count = isSmall ? 24 : 52;
+    return Array.from({ length: count }, (_, i) => ({
+      id: i,
+      top: `${((i * 37) % 96) + 2}%`,
+      left: `${((i * 53) % 94) + 3}%`,
+      size: `${0.7 + (i % 4) * 0.25}rem`,
+      opacity: 0.03 + (i % 5) * 0.015,
+      rotate: (i * 41) % 360,
+      duration: 2.4 + (i % 4) * 0.6,
+    }));
+  }, []);
+
   return (
-    <div className="relative w-full h-full flex items-center justify-center">
-      {/* Background animated doodle Ms */}
-      <div className="absolute inset-0 overflow-hidden z-0 pointer-events-none">
-        {doodles.map((style, i) => (
-          <motion.div
-            key={i}
+    <div className="relative w-full h-full bg-black flex items-center justify-center overflow-hidden px-4">
+      {/* Floating ambient M glyph matrix on pure black */}
+      <div className="absolute inset-0 pointer-events-none select-none">
+        {glyphs.map((g) => (
+          <motion.span
+            key={g.id}
             className="absolute text-teal-300 font-mono"
             style={{
-              top: style.top,
-              left: style.left,
-              fontSize: style.fontSize,
-              opacity: style.opacity,
-              transform: `rotate(${style.rotate}deg)`,
-              whiteSpace: "pre",
+              top: g.top,
+              left: g.left,
+              fontSize: g.size,
+              opacity: g.opacity,
+              rotate: g.rotate,
             }}
-            initial={{ y: 0, opacity: style.opacity }}
             animate={{
-              y: [0, -5, 0, 5, 0],
-              opacity: [style.opacity, style.opacity * 1.3, style.opacity],
+              y: [0, -6, 0, 6, 0],
+              opacity: [g.opacity, g.opacity * 1.6, g.opacity],
             }}
             transition={{
               repeat: Infinity,
-              duration: style.duration,
+              duration: g.duration,
               ease: "easeInOut",
             }}
           >
             M
-          </motion.div>
+          </motion.span>
         ))}
       </div>
 
-      {/* Main glowing ASCII M */}
-      <motion.pre
-        className="relative z-10 text-center text-teal-300 text-[1.1rem] sm:text-[1.4rem] font-bold font-mono"
-        style={{
-          lineHeight: "1em",
-          transformOrigin: "center",
-          whiteSpace: "pre",
-          letterSpacing: "0.02em",
-        }}
-        initial={{
-          opacity: 0,
-          scale: 0.8,
-          filter: "drop-shadow(0 0 0px #14b8a6)",
-        }}
-        animate={{
-          opacity: 1,
-          scale: 1,
-          filter: [
-            "drop-shadow(0 0 2px #14b8a6)",
-            "drop-shadow(0 0 10px #14b8a6)",
-            "drop-shadow(0 0 5px #14b8a6)",
-          ],
-        }}
-        transition={{
-          duration: 1.8,
-          ease: "easeInOut",
-        }}
-      >
-        {asciiM.join("\n")}
-      </motion.pre>
+      {/* Subtle dark HUD Orbital Rings + Glowing ASCII M */}
+      <div className="relative flex items-center justify-center">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
+          className="absolute w-52 h-52 sm:w-64 sm:h-64 rounded-full border border-teal-500/15 border-t-teal-400/50"
+        />
+        <motion.div
+          animate={{ rotate: -360 }}
+          transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+          className="absolute w-40 h-40 sm:w-52 sm:h-52 rounded-full border border-dashed border-teal-400/15"
+        />
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.65, ease: "easeOut" }}
+          className="relative z-10 flex flex-col items-center"
+        >
+          <pre className="text-center text-teal-300 text-sm sm:text-xl font-bold font-mono leading-none tracking-wider select-none drop-shadow-[0_0_12px_rgba(20,184,166,0.65)]">
+            {asciiM.join("\n")}
+          </pre>
+          <motion.span
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.45 }}
+            className="mt-4 text-[10px] sm:text-xs font-mono tracking-[0.35em] uppercase text-teal-400/75"
+          >
+            MARGAN_DAS // ONLINE
+          </motion.span>
+        </motion.div>
+      </div>
     </div>
   );
 };

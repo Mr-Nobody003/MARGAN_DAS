@@ -1,112 +1,169 @@
-import { useRef } from "react";
-import { useInView, motion } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import imgPath from "../assets/img.png";
+import { FiCpu, FiCode, FiAward, FiLayers } from "react-icons/fi";
+import ConvergingHeading from "./ConvergingHeading";
 
-
-const StaggeredText = ({ text, delayOffset = 0 }) => {
-  const words = text.split(" ");
-  
-  const container = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.05, delayChildren: delayOffset }
-    }
-  };
-  
-  const child = {
-    visible: { opacity: 1, y: 0, filter: "blur(0px)" },
-    hidden: { opacity: 0, y: 10, filter: "blur(5px)" }
-  };
-  
-  return (
-    <motion.p
-      variants={container}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      className="flex flex-wrap gap-x-1.5 gap-y-1"
-    >
-      {words.map((word, index) => (
-        <motion.span variants={child} key={index} className="inline-block">
-          {word}
-        </motion.span>
-      ))}
-    </motion.p>
-  );
-};
+const highlights = [
+  {
+    icon: <FiAward className="w-4 h-4 text-teal-400" />,
+    value: "90.3% Accuracy",
+    label: "Chakma Script OCR Model (NIC)",
+  },
+  {
+    icon: <FiLayers className="w-4 h-4 text-emerald-400" />,
+    value: "2 Internships",
+    label: "NIC & ONGC Engineering",
+  },
+  {
+    icon: <FiCode className="w-4 h-4 text-cyan-400" />,
+    value: "Full-Stack",
+    label: "React, Express, WebSockets & DBs",
+  },
+  {
+    icon: <FiCpu className="w-4 h-4 text-indigo-400" />,
+    value: "AI & Vision",
+    label: "PyTorch, YOLOv8, LangGraph",
+  },
+];
 
 const About = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.1 });
+  const sectionRef = useRef(null);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsDesktop(window.innerWidth >= 1024);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "center center", "end start"],
+  });
+
+  const smooth = useSpring(scrollYProgress, { stiffness: 150, damping: 24 });
+
+  // Converge together as section reaches viewport center; diverge smoothly on exit (up or down)
+  const leftX = useTransform(smooth, [0, 0.45, 0.55, 1], [-55, 0, 0, -45]);
+  const rightX = useTransform(smooth, [0, 0.45, 0.55, 1], [55, 0, 0, 45]);
+  const colY = useTransform(smooth, [0, 0.45, 0.55, 1], [28, 0, 0, -20]);
+  const colOpacity = useTransform(smooth, [0, 0.3, 0.72, 1], [0.25, 1, 1, 0.3]);
+  const colScale = useTransform(smooth, [0, 0.4, 0.6, 1], [0.95, 1, 1, 0.96]);
 
   return (
     <section
-      ref={ref}
+      ref={sectionRef}
       id="about"
-      className="relative snap-start scroll-mt-28 pt-4 pb-12 px-6 sm:px-12 bg-[#030712] font-sans min-h-screen flex flex-col justify-center items-center overflow-hidden"
+      className="relative scroll-mt-24 py-16 sm:py-24 px-4 sm:px-12 overflow-x-clip"
     >
-      {/* Subtle Background Glow */}
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.05)_0%,transparent_70%)] pointer-events-none" />
+      <div
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.06)_0%,transparent_65%)] pointer-events-none"
+        aria-hidden="true"
+      />
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-4xl md:text-5xl font-bold mb-8 text-center font-display tracking-tight text-white"
-        >
-          About <span className="text-teal-400">Me</span>
-        </motion.h2>
+      <div className="relative z-10 max-w-6xl mx-auto">
+        <ConvergingHeading
+          eyebrow="01 // About"
+          leftWord="Behind the"
+          rightWord="Code"
+        />
 
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
-          {/* Profile Image */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="w-full lg:w-1/2 flex justify-center"
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Portrait Card — converges from left on desktop, vertically on mobile */}
+          <motion.div
+            style={{
+              x: isDesktop ? leftX : 0,
+              y: isDesktop ? 0 : colY,
+              opacity: colOpacity,
+              scale: colScale,
+            }}
+            className="lg:col-span-5 flex justify-center"
           >
-            <div className="relative group w-full max-w-[260px] md:max-w-[432px]">
-              <div className="absolute inset-0 bg-teal-500/20 blur-3xl rounded-full transition-all duration-500 group-hover:bg-teal-400/30 group-hover:blur-2xl" />
-              <img 
-                src={imgPath} 
-                alt="Profile" 
-                className="relative z-10 w-full h-auto object-cover rounded-3xl drop-shadow-[0_0_15px_rgba(20,184,166,0.3)] transition-all duration-500 group-hover:drop-shadow-[0_0_25px_rgba(45,212,191,0.6)]"
-              />
+            <div className="relative group w-full max-w-[320px] sm:max-w-[360px]">
+              <div className="absolute -inset-1 bg-gradient-to-br from-teal-400/30 via-emerald-400/15 to-indigo-500/20 rounded-3xl blur-2xl opacity-70 group-hover:opacity-100 transition-opacity duration-500" />
+
+              <div className="relative rounded-3xl bg-[#070d19]/90 border border-white/10 p-3 backdrop-blur-xl shadow-2xl overflow-hidden">
+                <img
+                  src={imgPath}
+                  alt="Margan Das"
+                  className="w-full h-auto object-cover rounded-2xl transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+                <div className="mt-3 px-2 pb-1 flex items-center justify-between text-xs font-mono text-gray-400">
+                  <span className="flex items-center gap-2 text-teal-300">
+                    <span className="w-2 h-2 rounded-full bg-teal-400" />
+                    NIT Agartala
+                  </span>
+                  <span>CSE · Undergraduate</span>
+                </div>
+              </div>
             </div>
           </motion.div>
 
-          {/* Text Content */}
-          <div className="w-full lg:w-1/2 flex flex-col justify-center">
-            <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8 md:p-10 shadow-2xl relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-teal-500 to-emerald-400" />
-              
-              <div className="space-y-6 text-lg md:text-xl text-gray-300 font-light leading-relaxed">
-                <StaggeredText 
-                  text="I’m a passionate developer who loves turning ideas into interactive, impactful experiences. With hands-on experience in React.js, C++, and Python, I thrive at the intersection of creativity and logic — building real-time web apps, training OCR models, and crafting intuitive UI designs."
-                  delayOffset={0.2}
-                />
-                
-                <StaggeredText 
-                  text="Currently pursuing my B.Tech in Computer Science at NIT Agartala, I’m constantly exploring new tools and pushing boundaries in full-stack development and machine learning."
-                  delayOffset={1.5}
-                />
-                
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 4.0 }}
-                  className="font-medium text-teal-400 mt-4"
-                >
-                  Let’s build something awesome together <span className="animate-pulse">_</span>
-                </motion.p>
+          {/* Bio + Bento Highlights — converges from right on desktop, vertically on mobile */}
+          <motion.div
+            style={{
+              x: isDesktop ? rightX : 0,
+              y: isDesktop ? 0 : colY,
+              opacity: colOpacity,
+              scale: colScale,
+            }}
+            className="lg:col-span-7 space-y-6"
+          >
+            <div className="relative rounded-3xl bg-white/[0.03] backdrop-blur-md border border-white/10 p-5 sm:p-9 shadow-xl overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-teal-400 via-emerald-400 to-transparent" />
+
+              <div className="space-y-4 text-base sm:text-lg text-gray-300 font-light leading-relaxed">
+                <p>
+                  I&apos;m a passionate developer who loves turning complex ideas into{" "}
+                  <span className="text-white font-medium">
+                    interactive, impactful software
+                  </span>
+                  . With hands-on experience across React.js, C++, and Python, I enjoy
+                  bridging creative product design with solid systems engineering.
+                </p>
+                <p>
+                  Currently pursuing my{" "}
+                  <span className="text-teal-300 font-medium">
+                    B.Tech in Computer Science at NIT Agartala
+                  </span>
+                  , I&apos;ve built real-time organizational chat platforms, multi-modal
+                  vision &amp; retrieval engines, and neural OCR models for
+                  under-resourced scripts.
+                </p>
+              </div>
+
+              <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-sm font-mono">
+                <span className="text-teal-400">
+                  Let&apos;s build something meaningful together{" "}
+                  <span className="animate-pulse">_</span>
+                </span>
               </div>
             </div>
-          </div>
+
+            {/* 2x2 Bento Highlights */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {highlights.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-teal-400/40 hover:bg-white/[0.05] transition-all duration-300 flex items-start gap-3.5"
+                >
+                  <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10 shrink-0">
+                    {item.icon}
+                  </div>
+                  <div>
+                    <div className="font-display font-bold text-white text-base">
+                      {item.value}
+                    </div>
+                    <div className="text-xs text-gray-400 mt-0.5">
+                      {item.label}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

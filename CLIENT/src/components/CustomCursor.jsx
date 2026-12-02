@@ -6,16 +6,16 @@ const CustomCursor = () => {
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
+  // Direct motion values for instant 1:1 pointer response (zero lag)
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
 
-  // Smooth out the movement slightly to make it feel premium, but keep it tight
-  const springConfig = { damping: 25, stiffness: 400, mass: 0.5 };
-  const smoothX = useSpring(cursorX, springConfig);
-  const smoothY = useSpring(cursorY, springConfig);
+  // Subtle ultra-snappy halo trail
+  const glowSpring = { damping: 38, stiffness: 1100, mass: 0.12 };
+  const glowX = useSpring(cursorX, glowSpring);
+  const glowY = useSpring(cursorY, glowSpring);
 
   useEffect(() => {
-    // Hide on touch devices
     if (window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) {
       return;
     }
@@ -24,16 +24,20 @@ const CustomCursor = () => {
     const handleMouseMove = (e) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+      setIsVisible(true);
     };
 
-    // Detect when mouse leaves or enters the browser window
     const handleMouseLeave = (e) => {
-      if (e.clientY <= 0 || e.clientX <= 0 || (e.clientX >= window.innerWidth || e.clientY >= window.innerHeight)) {
+      if (
+        e.clientY <= 0 ||
+        e.clientX <= 0 ||
+        e.clientX >= window.innerWidth ||
+        e.clientY >= window.innerHeight
+      ) {
         setIsVisible(false);
       }
     };
-    
+
     const handleDocumentMouseLeave = (e) => {
       if (e.relatedTarget === null) {
         setIsVisible(false);
@@ -42,17 +46,16 @@ const CustomCursor = () => {
 
     const handleMouseEnter = () => setIsVisible(true);
 
-    // Event delegation for hover detection (O(1) instead of O(N) querySelectorAll!)
     const handleMouseOver = (e) => {
       const isClickable = e.target.closest('a, button, [role="button"], .clickable');
       setIsHovering(!!isClickable);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     document.addEventListener("mouseleave", handleDocumentMouseLeave);
     document.documentElement.addEventListener("mouseleave", handleMouseLeave);
     document.documentElement.addEventListener("mouseenter", handleMouseEnter);
-    document.addEventListener("mouseover", handleMouseOver);
+    document.addEventListener("mouseover", handleMouseOver, { passive: true });
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
@@ -61,67 +64,77 @@ const CustomCursor = () => {
       document.documentElement.removeEventListener("mouseenter", handleMouseEnter);
       document.removeEventListener("mouseover", handleMouseOver);
     };
-  }, [isVisible, cursorX, cursorY]);
+  }, [cursorX, cursorY]);
 
   if (isMobile) return null;
 
   return (
-    <motion.div
-      className="fixed top-0 left-0 pointer-events-none z-[9999]"
-      style={{
-        x: smoothX,
-        y: smoothY,
-        opacity: isVisible ? 1 : 0,
-      }}
-      animate={{
-        opacity: isVisible ? 1 : 0,
-      }}
-      transition={{ duration: 0.2 }}
+    <div
+      className="fixed inset-0 pointer-events-none z-[9999]"
+      style={{ opacity: isVisible ? 1 : 0, transition: "opacity 0.15s ease" }}
+      aria-hidden="true"
     >
-      {/* Glow Effect */}
+      {/* Ultra-responsive Glow Halo */}
       <motion.div
-        className="absolute w-24 h-24 rounded-full"
-        initial={false}
-        animate={{
-          scale: isHovering ? 1.5 : 1,
-          opacity: isHovering ? 1 : 0.6,
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+        className="fixed top-0 left-0 w-24 h-24 rounded-full pointer-events-none"
         style={{
-          transform: "translate(-50%, -50%)",
-          background: "radial-gradient(circle, rgba(45, 212, 191, 0.4) 0%, rgba(45, 212, 191, 0.2) 40%, transparent 70%)",
+          x: glowX,
+          y: glowY,
+          translateX: "-38%",
+          translateY: "-38%",
+          background:
+            "radial-gradient(circle, rgba(45, 212, 191, 0.38) 0%, rgba(45, 212, 191, 0.16) 40%, transparent 70%)",
           filter: "blur(8px)",
-          left: "12px",
-          top: "12px",
         }}
+        animate={{
+          scale: isHovering ? 1.45 : 1,
+          opacity: isHovering ? 1 : 0.65,
+        }}
+        transition={{ duration: 0.15 }}
       />
 
-      {/* Arrow SVG */}
-      <motion.svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="50"
-        height="42"
-        viewBox="6 0 24 24"
-        className="absolute z-10 origin-top-left"
-        initial={false}
-        animate={{
-          scale: isHovering ? 1.1 : 1,
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+      {/* Zero-lag Arrow SVG */}
+      <motion.div
+        className="fixed top-0 left-0 pointer-events-none"
+        style={{ x: cursorX, y: cursorY }}
       >
-        <defs>
-          <linearGradient id="animatedGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#2dd4bf">
-              <animate attributeName="stop-color" values="#2dd4bf;#2dd4bf;#f87171;#f87171;#2dd4bf" dur="7s" repeatCount="indefinite" />
-            </stop>
-            <stop offset="100%" stopColor="#2dd4bf">
-              <animate attributeName="stop-color" values="#2dd4bf;#2dd4bf;#f87171;#f87171;#2dd4bf" dur="7s" repeatCount="indefinite" />
-            </stop>
-          </linearGradient>
-        </defs>
-        <path fill="url(#animatedGradient)" d="M4.5.79v22.42l6.56-6.57h9.29L4.5.79z" />
-      </motion.svg>
-    </motion.div>
+        <motion.svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="46"
+          height="39"
+          viewBox="6 0 24 24"
+          className="origin-top-left"
+          initial={false}
+          animate={{ scale: isHovering ? 1.12 : 1 }}
+          transition={{ duration: 0.14 }}
+        >
+          <defs>
+            <linearGradient id="animatedGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#2dd4bf">
+                <animate
+                  attributeName="stop-color"
+                  values="#2dd4bf;#2dd4bf;#f87171;#f87171;#2dd4bf"
+                  dur="7s"
+                  repeatCount="indefinite"
+                />
+              </stop>
+              <stop offset="100%" stopColor="#2dd4bf">
+                <animate
+                  attributeName="stop-color"
+                  values="#2dd4bf;#2dd4bf;#f87171;#f87171;#2dd4bf"
+                  dur="7s"
+                  repeatCount="indefinite"
+                />
+              </stop>
+            </linearGradient>
+          </defs>
+          <path
+            fill="url(#animatedGradient)"
+            d="M4.5.79v22.42l6.56-6.57h9.29L4.5.79z"
+          />
+        </motion.svg>
+      </motion.div>
+    </div>
   );
 };
 

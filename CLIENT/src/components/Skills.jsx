@@ -1,39 +1,65 @@
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { 
-  SiCplusplus, SiC, SiPython, SiJavascript, SiTypescript, SiMongodb, SiMysql,
-  SiReact, SiExpress, SiTailwindcss, SiSocketdotio, SiOpencv, SiPytorch,
-  SiGit, SiGithub, SiLinux, SiDocker, SiPostman
+import { useRef, useState, useEffect } from "react";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import {
+  SiCplusplus,
+  SiC,
+  SiPython,
+  SiJavascript,
+  SiTypescript,
+  SiMongodb,
+  SiMysql,
+  SiReact,
+  SiExpress,
+  SiTailwindcss,
+  SiSocketdotio,
+  SiOpencv,
+  SiPytorch,
+  SiGit,
+  SiGithub,
+  SiLinux,
+  SiDocker,
+  SiPostman,
 } from "react-icons/si";
-import { FaDatabase, FaBrain, FaEye, FaRobot, FaSearch, FaFileAlt, FaBolt, FaCalculator, FaAws } from "react-icons/fa";
+import {
+  FaBrain,
+  FaEye,
+  FaRobot,
+  FaSearch,
+  FaFileAlt,
+  FaBolt,
+  FaCalculator,
+  FaAws,
+} from "react-icons/fa";
 import { VscVscode } from "react-icons/vsc";
+import { FiCode, FiLayers, FiCpu, FiTerminal } from "react-icons/fi";
+import ConvergingHeading from "./ConvergingHeading";
 
 const skillIcons = {
   "C++": <SiCplusplus color="#00599C" />,
-  "C": <SiC color="#A8B9CC" />,
-  "Python": <SiPython color="#3776AB" />,
-  "JavaScript": <SiJavascript color="#F7DF1E" />,
-  "TypeScript": <SiTypescript color="#3178C6" />,
-  "MySQL": <SiMysql color="#4479A1" />,
-  "MongoDB": <SiMongodb color="#47A248" />,
+  C: <SiC color="#A8B9CC" />,
+  Python: <SiPython color="#3776AB" />,
+  JavaScript: <SiJavascript color="#F7DF1E" />,
+  TypeScript: <SiTypescript color="#3178C6" />,
+  MySQL: <SiMysql color="#4479A1" />,
+  MongoDB: <SiMongodb color="#47A248" />,
   "React.js": <SiReact color="#61DAFB" />,
   "Express.js": <SiExpress color="#ffffff" />,
   "Tailwind CSS": <SiTailwindcss color="#06B6D4" />,
   "Socket.IO": <SiSocketdotio color="#ffffff" />,
-  "OpenCV": <SiOpencv color="#5C3EE8" />,
-  "PyTorch": <SiPytorch color="#EE4C2C" />,
+  OpenCV: <SiOpencv color="#5C3EE8" />,
+  PyTorch: <SiPytorch color="#EE4C2C" />,
   "Computer-Vision": <FaEye color="#14b8a6" />,
-  "ResNet18": <FaBrain color="#FF6F00" />,
-  "YOLOv8": <FaBrain color="#FF6F00" />,
+  ResNet18: <FaBrain color="#FF6F00" />,
+  YOLOv8: <FaBrain color="#FF6F00" />,
   "TF-IDF": <FaFileAlt color="#00bcd4" />,
   "Cosine Similarity": <FaCalculator color="#00bcd4" />,
   "Machine Learning": <FaRobot color="#FF6F00" />,
-  "Git": <SiGit color="#F05032" />,
-  "GitHub": <SiGithub color="#ffffff" />,
-  "Linux": <SiLinux color="#FCC624" />,
-  "Docker": <SiDocker color="#2496ED" />,
-  "Postman": <SiPostman color="#FF6C37" />,
-  "ThunderClient": <FaBolt color="#FFB700" />,
+  Git: <SiGit color="#F05032" />,
+  GitHub: <SiGithub color="#ffffff" />,
+  Linux: <SiLinux color="#FCC624" />,
+  Docker: <SiDocker color="#2496ED" />,
+  Postman: <SiPostman color="#FF6C37" />,
+  ThunderClient: <FaBolt color="#FFB700" />,
   "VS Code": <VscVscode color="#007ACC" />,
   "AWS EC2": <FaAws color="#FF9900" />,
   "Tesseract-OCR": <FaSearch color="#ffffff" />,
@@ -41,72 +67,146 @@ const skillIcons = {
 
 const skillCategories = [
   {
-    title: "Languages",
+    title: "Languages & Databases",
+    icon: <FiCode className="w-5 h-5 text-teal-400" />,
+    accent: "from-teal-400/50 to-emerald-400/10",
     skills: ["C++", "C", "Python", "JavaScript", "TypeScript", "MySQL", "MongoDB"],
   },
   {
     title: "Frameworks & Libraries",
+    icon: <FiLayers className="w-5 h-5 text-cyan-400" />,
+    accent: "from-cyan-400/50 to-blue-400/10",
     skills: ["React.js", "Express.js", "Tailwind CSS", "Socket.IO", "OpenCV", "PyTorch"],
   },
   {
-    title: "AI & ML",
-    skills: ["Computer-Vision", "ResNet18", "YOLOv8", "TF-IDF", "Cosine Similarity", "Machine Learning"],
+    title: "AI & Machine Learning",
+    icon: <FiCpu className="w-5 h-5 text-indigo-400" />,
+    accent: "from-indigo-400/50 to-purple-400/10",
+    skills: [
+      "Computer-Vision",
+      "ResNet18",
+      "YOLOv8",
+      "TF-IDF",
+      "Cosine Similarity",
+      "Machine Learning",
+    ],
   },
   {
     title: "Tools & Platforms",
-    skills: ["Git", "GitHub", "Linux", "Docker", "AWS EC2", "Postman", "ThunderClient", "VS Code", "Tesseract-OCR"],
+    icon: <FiTerminal className="w-5 h-5 text-emerald-400" />,
+    accent: "from-emerald-400/50 to-teal-400/10",
+    skills: [
+      "Git",
+      "GitHub",
+      "Linux",
+      "Docker",
+      "AWS EC2",
+      "Postman",
+      "ThunderClient",
+      "VS Code",
+      "Tesseract-OCR",
+    ],
   },
 ];
 
+const SkillCategoryCard = ({ category, idx, isMdUp }) => {
+  const cardRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ["start 0.96", "start 0.64"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 170, damping: 26 });
+
+  const xOffset = isMdUp ? (idx % 2 === 0 ? -36 : 36) : 0;
+  const x = useTransform(smooth, [0, 1], [xOffset, 0]);
+  const y = useTransform(smooth, [0, 1], [24, 0]);
+  const scale = useTransform(smooth, [0, 1], [0.95, 1]);
+  const opacity = useTransform(smooth, [0, 1], [0.22, 1]);
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+  };
+
+  return (
+    <motion.div
+      ref={cardRef}
+      style={{ x, y, scale, opacity }}
+      onMouseMove={handleMouseMove}
+      className="spotlight-card relative rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/10 p-5 sm:p-7 hover:border-teal-400/40 transition-colors duration-300 overflow-hidden"
+    >
+      <div
+        className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${category.accent}`}
+      />
+
+      <div className="flex items-center justify-between mb-5 sm:mb-6 pb-4 border-b border-white/[0.08] relative z-10">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
+            {category.icon}
+          </div>
+          <h3 className="text-lg sm:text-xl font-bold text-white font-display">
+            {category.title}
+          </h3>
+        </div>
+        <span className="text-xs font-mono text-gray-400 px-2.5 py-1 rounded-full bg-black/40 border border-white/10">
+          {category.skills.length}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-2 sm:gap-2.5 relative z-10">
+        {category.skills.map((skill) => (
+          <motion.span
+            key={skill}
+            whileHover={{ y: -2, scale: 1.03 }}
+            className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium bg-[#070d19]/90 text-gray-200 border border-white/10 rounded-xl hover:border-teal-400/50 hover:text-white hover:bg-teal-500/10 transition-colors duration-200 cursor-default"
+          >
+            <span className="text-base flex items-center justify-center">
+              {skillIcons[skill]}
+            </span>
+            {skill}
+          </motion.span>
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
 const Skills = () => {
-  const sectionRef = useRef(null);
+  const [isMdUp, setIsMdUp] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMdUp(window.innerWidth >= 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   return (
     <section
       id="skills"
-      ref={sectionRef}
-      className="snap-start scroll-mt-28 min-h-screen pt-4 pb-12 px-6 sm:px-12 bg-[#030712] relative overflow-hidden font-sans"
+      className="relative scroll-mt-24 py-16 sm:py-24 px-4 sm:px-12 overflow-x-clip"
     >
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top,rgba(20,184,166,0.05)_0%,transparent_60%)] pointer-events-none" />
-      
-      <div className="relative z-10 w-full max-w-5xl mx-auto">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-          className="text-4xl md:text-5xl font-bold mb-8 text-center font-display tracking-tight text-white"
-        >
-          Technical <span className="text-teal-400">Skills</span>
-        </motion.h2>
+      <div
+        className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(20,184,166,0.06)_0%,transparent_60%)] pointer-events-none"
+        aria-hidden="true"
+      />
 
-        <div className="grid gap-4 md:grid-cols-2">
+      <div className="relative z-10 max-w-6xl mx-auto">
+        <ConvergingHeading
+          eyebrow="04 // Skills"
+          leftWord="Technical"
+          rightWord="Arsenal"
+        />
+
+        <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
           {skillCategories.map((category, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, x: idx % 2 === 0 ? -50 : 50, rotate: idx % 2 === 0 ? -2 : 2 }}
-              whileInView={{ opacity: 1, x: 0, rotate: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, type: "spring", bounce: 0.4, delay: idx * 0.1 }}
-              className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all duration-300 hover:border-teal-500/50 hover:shadow-[0_0_30px_rgba(20,184,166,0.15)] group"
-            >
-              <h3 className="text-xl font-bold mb-6 text-teal-300 font-display border-b border-white/10 pb-3">
-                {category.title}
-              </h3>
-              
-              <div className="flex flex-wrap gap-3">
-                {category.skills.map((skill, i) => (
-                  <motion.span
-                    key={i}
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-black/40 text-gray-200 border border-teal-500/20 rounded-lg shadow-sm hover:border-teal-400 hover:text-white hover:bg-teal-500/10 hover:shadow-[0_0_15px_rgba(20,184,166,0.4)] transition-all duration-300 cursor-default"
-                  >
-                    <span className="text-lg flex items-center justify-center drop-shadow-sm">{skillIcons[skill]}</span>
-                    {skill}
-                  </motion.span>
-                ))}
-              </div>
-            </motion.div>
+            <SkillCategoryCard
+              key={category.title}
+              category={category}
+              idx={idx}
+              isMdUp={isMdUp}
+            />
           ))}
         </div>
       </div>
