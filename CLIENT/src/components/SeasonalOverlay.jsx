@@ -197,15 +197,15 @@ const SeasonalOverlay = ({ theme }) => {
           className="fixed top-0 left-0 right-0 flex justify-around px-3 sm:px-6 pointer-events-none z-[55]"
           aria-hidden="true"
         >
-          {Array.from({ length: isMobile ? 10 : 18 }).map((_, idx) => {
+          {Array.from({ length: isMobile ? 8 : 18 }).map((_, idx) => {
             const color = theme.festiveLights[idx % theme.festiveLights.length];
             return (
               <span
                 key={idx}
-                className="w-1.5 h-2 rounded-b-full opacity-80 animate-pulse"
+                className={`w-1.5 h-2 rounded-b-full opacity-80 ${isMobile ? "" : "animate-pulse"}`}
                 style={{
                   backgroundColor: color,
-                  boxShadow: `0 2px 10px ${color}`,
+                  boxShadow: isMobile ? "none" : `0 2px 10px ${color}`,
                   animationDelay: `${(idx % 5) * 0.35}s`,
                   animationDuration: "2.4s",
                 }}
@@ -223,7 +223,7 @@ const SeasonalOverlay = ({ theme }) => {
         >
           <Snowfall
             color="#e0f2fe"
-            snowflakeCount={isMobile ? 45 : 100}
+            snowflakeCount={isMobile ? 26 : 95}
             radius={[0.8, 3.0]}
             speed={[0.5, 1.8]}
             wind={[-0.4, 0.9]}

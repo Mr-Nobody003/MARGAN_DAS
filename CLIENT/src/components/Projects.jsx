@@ -1,7 +1,8 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
 import { FiGithub, FiExternalLink } from "react-icons/fi";
 import ConvergingHeading from "./ConvergingHeading";
+import { useMediaQuery } from "../hooks/useBreakpoint";
 
 const projects = [
   {
@@ -163,7 +164,70 @@ const ProjectArtwork = ({ type }) => {
   }
 };
 
-const ProjectCard = ({ proj, idx, isLgUp }) => {
+const CardInner = ({ proj }) => (
+  <>
+    <div className="relative h-44 w-full overflow-hidden bg-[#060b16] border-b border-white/[0.07]">
+      <div
+        className={`absolute inset-0 bg-gradient-to-br ${proj.accent} opacity-75 group-hover:opacity-100 transition-opacity duration-500`}
+      />
+      <div className="hidden md:block absolute inset-0 bg-grid-subtle opacity-40" />
+
+      <div className="relative z-10 w-full h-full flex items-center justify-center p-4 group-hover:scale-105 transition-transform duration-500">
+        <ProjectArtwork type={proj.visual} />
+      </div>
+
+      <span className="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-black/70 border border-white/10 text-[11px] font-mono text-gray-200">
+        {proj.category}
+      </span>
+    </div>
+
+    <div className="p-5 sm:p-6 flex flex-col flex-grow relative z-10">
+      <h3 className="text-xl font-bold text-white font-display group-hover:text-teal-300 transition-colors mb-2.5">
+        {proj.title}
+      </h3>
+
+      <p className="text-gray-400 text-sm leading-relaxed mb-5 flex-grow">
+        {proj.desc}
+      </p>
+
+      <div className="flex flex-wrap gap-1.5 mb-5">
+        {proj.tech.map((t, i) => (
+          <span
+            key={i}
+            className="text-[11px] font-mono px-2.5 py-0.5 bg-black/40 text-teal-300/90 border border-white/10 rounded-md"
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+
+      <div className="pt-4 border-t border-white/[0.08] flex items-center gap-3 mt-auto">
+        <a
+          href={proj.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 hover:border-teal-400/40 text-xs font-medium text-gray-200 hover:text-teal-300 transition-all clickable"
+        >
+          <FiGithub className="w-3.5 h-3.5" />
+          Code
+        </a>
+        {proj.demo && (
+          <a
+            href={proj.demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-500/15 hover:bg-teal-400 border border-teal-400/30 text-xs font-semibold text-teal-300 hover:text-[#030712] transition-all clickable"
+          >
+            <FiExternalLink className="w-3.5 h-3.5" />
+            Live Demo
+          </a>
+        )}
+      </div>
+    </div>
+  </>
+);
+
+const DesktopProjectCard = ({ proj, idx, isLgUp }) => {
   const cardRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: cardRef,
@@ -198,67 +262,7 @@ const ProjectCard = ({ proj, idx, isLgUp }) => {
         onMouseMove={handleMouseMove}
         className={`spotlight-card group relative rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/10 ${proj.borderAccent} overflow-hidden flex flex-col h-full transition-colors duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)]`}
       >
-        {/* Bespoke Visual Header */}
-        <div className="relative h-44 w-full overflow-hidden bg-[#060b16] border-b border-white/[0.07]">
-          <div
-            className={`absolute inset-0 bg-gradient-to-br ${proj.accent} opacity-75 group-hover:opacity-100 transition-opacity duration-500`}
-          />
-          <div className="absolute inset-0 bg-grid-subtle opacity-40" />
-
-          <div className="relative z-10 w-full h-full flex items-center justify-center p-4 group-hover:scale-105 transition-transform duration-500">
-            <ProjectArtwork type={proj.visual} />
-          </div>
-
-          <span className="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[11px] font-mono text-gray-200">
-            {proj.category}
-          </span>
-        </div>
-
-        {/* Card Body */}
-        <div className="p-5 sm:p-6 flex flex-col flex-grow relative z-10">
-          <h3 className="text-xl font-bold text-white font-display group-hover:text-teal-300 transition-colors mb-2.5">
-            {proj.title}
-          </h3>
-
-          <p className="text-gray-400 text-sm leading-relaxed mb-5 flex-grow">
-            {proj.desc}
-          </p>
-
-          <div className="flex flex-wrap gap-1.5 mb-5">
-            {proj.tech.map((t, i) => (
-              <span
-                key={i}
-                className="text-[11px] font-mono px-2.5 py-0.5 bg-black/40 text-teal-300/90 border border-white/10 rounded-md"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-
-          {/* Always-accessible Action Footer */}
-          <div className="pt-4 border-t border-white/[0.08] flex items-center gap-3 mt-auto">
-            <a
-              href={proj.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 hover:border-teal-400/40 text-xs font-medium text-gray-200 hover:text-teal-300 transition-all clickable"
-            >
-              <FiGithub className="w-3.5 h-3.5" />
-              Code
-            </a>
-            {proj.demo && (
-              <a
-                href={proj.demo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-500/15 hover:bg-teal-400 border border-teal-400/30 text-xs font-semibold text-teal-300 hover:text-[#030712] transition-all clickable"
-              >
-                <FiExternalLink className="w-3.5 h-3.5" />
-                Live Demo
-              </a>
-            )}
-          </div>
-        </div>
+        <CardInner proj={proj} />
       </motion.article>
     </motion.div>
   );
@@ -266,14 +270,8 @@ const ProjectCard = ({ proj, idx, isLgUp }) => {
 
 const Projects = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [isLgUp, setIsLgUp] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsLgUp(window.innerWidth >= 1024);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
+  const isMdUp = useMediaQuery("(min-width: 768px)");
+  const isLgUp = useMediaQuery("(min-width: 1024px)");
 
   const filteredProjects =
     selectedCategory === "All"
@@ -286,7 +284,7 @@ const Projects = () => {
       className="relative scroll-mt-24 py-16 sm:py-24 px-4 sm:px-12 overflow-x-clip"
     >
       <div
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(139,92,246,0.06)_0%,transparent_70%)] pointer-events-none"
+        className="hidden md:block absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(139,92,246,0.06)_0%,transparent_70%)] pointer-events-none"
         aria-hidden="true"
       />
 
@@ -297,7 +295,6 @@ const Projects = () => {
           rightWord="Projects"
         />
 
-        {/* Filter Pills */}
         <div className="flex flex-wrap justify-center gap-2 mb-10 sm:mb-12 -mt-4">
           {categories.map((cat) => {
             const active = selectedCategory === cat;
@@ -325,12 +322,29 @@ const Projects = () => {
           })}
         </div>
 
-        {/* Projects Grid */}
-        <motion.div layout className="grid gap-6 sm:gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.div layout className="grid gap-5 sm:gap-7 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((proj, idx) => (
-              <ProjectCard key={proj.id} proj={proj} idx={idx} isLgUp={isLgUp} />
-            ))}
+            {filteredProjects.map((proj, idx) =>
+              isMdUp ? (
+                <DesktopProjectCard
+                  key={proj.id}
+                  proj={proj}
+                  idx={idx}
+                  isLgUp={isLgUp}
+                />
+              ) : (
+                <motion.article
+                  key={proj.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.3 }}
+                  className={`group relative rounded-2xl bg-[#080f1e]/95 border border-white/10 ${proj.borderAccent} overflow-hidden flex flex-col h-full`}
+                >
+                  <CardInner proj={proj} />
+                </motion.article>
+              )
+            )}
           </AnimatePresence>
         </motion.div>
       </div>

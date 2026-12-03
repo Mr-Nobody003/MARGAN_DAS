@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import {
   SiCplusplus,
@@ -33,6 +33,7 @@ import {
 import { VscVscode } from "react-icons/vsc";
 import { FiCode, FiLayers, FiCpu, FiTerminal } from "react-icons/fi";
 import ConvergingHeading from "./ConvergingHeading";
+import { useMediaQuery } from "../hooks/useBreakpoint";
 
 const skillIcons = {
   "C++": <SiCplusplus color="#00599C" />,
@@ -109,7 +110,43 @@ const skillCategories = [
   },
 ];
 
-const SkillCategoryCard = ({ category, idx, isMdUp }) => {
+const SkillCardBody = ({ category }) => (
+  <>
+    <div
+      className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${category.accent}`}
+    />
+
+    <div className="flex items-center justify-between mb-5 sm:mb-6 pb-4 border-b border-white/[0.08] relative z-10">
+      <div className="flex items-center gap-3">
+        <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
+          {category.icon}
+        </div>
+        <h3 className="text-lg sm:text-xl font-bold text-white font-display">
+          {category.title}
+        </h3>
+      </div>
+      <span className="text-xs font-mono text-gray-400 px-2.5 py-1 rounded-full bg-black/40 border border-white/10">
+        {category.skills.length}
+      </span>
+    </div>
+
+    <div className="flex flex-wrap gap-2 sm:gap-2.5 relative z-10">
+      {category.skills.map((skill) => (
+        <span
+          key={skill}
+          className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium bg-[#070d19]/90 text-gray-200 border border-white/10 rounded-xl hover:border-teal-400/50 hover:text-white hover:bg-teal-500/10 hover:-translate-y-0.5 transition-all duration-200 cursor-default"
+        >
+          <span className="text-base flex items-center justify-center">
+            {skillIcons[skill]}
+          </span>
+          {skill}
+        </span>
+      ))}
+    </div>
+  </>
+);
+
+const DesktopSkillCard = ({ category, idx }) => {
   const cardRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: cardRef,
@@ -117,8 +154,7 @@ const SkillCategoryCard = ({ category, idx, isMdUp }) => {
   });
   const smooth = useSpring(scrollYProgress, { stiffness: 170, damping: 26 });
 
-  const xOffset = isMdUp ? (idx % 2 === 0 ? -36 : 36) : 0;
-  const x = useTransform(smooth, [0, 1], [xOffset, 0]);
+  const x = useTransform(smooth, [0, 1], [idx % 2 === 0 ? -36 : 36, 0]);
   const y = useTransform(smooth, [0, 1], [24, 0]);
   const scale = useTransform(smooth, [0, 1], [0.95, 1]);
   const opacity = useTransform(smooth, [0, 1], [0.22, 1]);
@@ -134,53 +170,15 @@ const SkillCategoryCard = ({ category, idx, isMdUp }) => {
       ref={cardRef}
       style={{ x, y, scale, opacity }}
       onMouseMove={handleMouseMove}
-      className="spotlight-card relative rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/10 p-5 sm:p-7 hover:border-teal-400/40 transition-colors duration-300 overflow-hidden"
+      className="spotlight-card relative rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/10 p-7 hover:border-teal-400/40 transition-colors duration-300 overflow-hidden"
     >
-      <div
-        className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${category.accent}`}
-      />
-
-      <div className="flex items-center justify-between mb-5 sm:mb-6 pb-4 border-b border-white/[0.08] relative z-10">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
-            {category.icon}
-          </div>
-          <h3 className="text-lg sm:text-xl font-bold text-white font-display">
-            {category.title}
-          </h3>
-        </div>
-        <span className="text-xs font-mono text-gray-400 px-2.5 py-1 rounded-full bg-black/40 border border-white/10">
-          {category.skills.length}
-        </span>
-      </div>
-
-      <div className="flex flex-wrap gap-2 sm:gap-2.5 relative z-10">
-        {category.skills.map((skill) => (
-          <motion.span
-            key={skill}
-            whileHover={{ y: -2, scale: 1.03 }}
-            className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium bg-[#070d19]/90 text-gray-200 border border-white/10 rounded-xl hover:border-teal-400/50 hover:text-white hover:bg-teal-500/10 transition-colors duration-200 cursor-default"
-          >
-            <span className="text-base flex items-center justify-center">
-              {skillIcons[skill]}
-            </span>
-            {skill}
-          </motion.span>
-        ))}
-      </div>
+      <SkillCardBody category={category} />
     </motion.div>
   );
 };
 
 const Skills = () => {
-  const [isMdUp, setIsMdUp] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsMdUp(window.innerWidth >= 768);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
+  const isMdUp = useMediaQuery("(min-width: 768px)");
 
   return (
     <section
@@ -188,7 +186,7 @@ const Skills = () => {
       className="relative scroll-mt-24 py-16 sm:py-24 px-4 sm:px-12 overflow-x-clip"
     >
       <div
-        className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(20,184,166,0.06)_0%,transparent_60%)] pointer-events-none"
+        className="hidden md:block absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(20,184,166,0.06)_0%,transparent_60%)] pointer-events-none"
         aria-hidden="true"
       />
 
@@ -200,14 +198,22 @@ const Skills = () => {
         />
 
         <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
-          {skillCategories.map((category, idx) => (
-            <SkillCategoryCard
-              key={category.title}
-              category={category}
-              idx={idx}
-              isMdUp={isMdUp}
-            />
-          ))}
+          {skillCategories.map((category, idx) =>
+            isMdUp ? (
+              <DesktopSkillCard key={category.title} category={category} idx={idx} />
+            ) : (
+              <motion.div
+                key={category.title}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.3 }}
+                className="relative rounded-2xl bg-[#080f1e]/95 border border-white/10 p-5 overflow-hidden"
+              >
+                <SkillCardBody category={category} />
+              </motion.div>
+            )
+          )}
         </div>
       </div>
     </section>

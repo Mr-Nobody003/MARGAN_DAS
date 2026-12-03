@@ -1,8 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import PacmanLoader from "react-spinners/PacmanLoader";
-import { FiGithub, FiArrowUpRight, FiMenu, FiX, FiChevronDown } from "react-icons/fi";
-import { SEASONAL_THEMES } from "../themes/seasonalConfig";
+import { FiGithub, FiArrowUpRight, FiMenu, FiX } from "react-icons/fi";
 
 const links = [
   { name: "Home", href: "#hero", id: "hero" },
@@ -17,12 +16,10 @@ const RESUME_URL =
   "https://drive.google.com/file/d/1eOfwo5KP9q5KX-3Zs9vxLahyeliUjxUT/view";
 const GITHUB_URL = "https://github.com/Mr-Nobody003";
 
-const Navbar = ({ themeMode, setThemeMode, activeTheme }) => {
+const Navbar = ({ activeTheme }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState("hero");
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const themeMenuRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);
@@ -48,21 +45,6 @@ const Navbar = ({ themeMode, setThemeMode, activeTheme }) => {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const handleOutside = (e) => {
-      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target)) {
-        setThemeMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
-  }, []);
-
-  const themeOptions = [
-    { id: "auto", name: "Auto (By Date)", emoji: "🗓️" },
-    ...Object.values(SEASONAL_THEMES),
-  ];
-
   return (
     <motion.header
       className="fixed w-full top-0 z-50 px-4 sm:px-8 pt-4 pointer-events-none"
@@ -73,14 +55,18 @@ const Navbar = ({ themeMode, setThemeMode, activeTheme }) => {
       <nav
         className={`pointer-events-auto max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-2xl transition-all duration-300 ${
           scrolled
-            ? "bg-[#030712]/85 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.45)]"
-            : "bg-white/[0.03] backdrop-blur-md border border-white/[0.06]"
+            ? "bg-[#050b16]/95 md:bg-[#030712]/85 md:backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.45)]"
+            : "bg-[#050b16]/80 md:bg-white/[0.03] md:backdrop-blur-md border border-white/[0.06]"
         }`}
       >
         {/* Left: PacmanLoader + Brand Wordmark */}
         <a href="#hero" className="flex items-center gap-2 sm:gap-3 group clickable">
           <div className="w-10 sm:w-12 flex items-center justify-start overflow-visible">
-            <PacmanLoader size={12} color={activeTheme?.accentHex || "#2dd4bf"} speedMultiplier={1.2} />
+            <PacmanLoader
+              size={12}
+              color={activeTheme?.accentHex || "#2dd4bf"}
+              speedMultiplier={1.2}
+            />
           </div>
           <span className="font-display font-bold tracking-tight text-white text-sm sm:text-lg group-hover:text-teal-300 transition-colors">
             MARGAN
@@ -113,59 +99,8 @@ const Navbar = ({ themeMode, setThemeMode, activeTheme }) => {
           })}
         </div>
 
-        {/* Right Actions + Seasonal Theme Selector */}
+        {/* Right Actions */}
         <div className="hidden md:flex items-center gap-2">
-          {/* Theme Dropdown */}
-          <div className="relative" ref={themeMenuRef}>
-            <button
-              type="button"
-              onClick={() => setThemeMenuOpen((prev) => !prev)}
-              title="Switch Seasonal Theme"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-teal-400/40 text-xs text-gray-200 hover:text-teal-300 transition-all clickable"
-            >
-              <span>{activeTheme?.emoji || "⚡"}</span>
-              <span className="hidden xl:inline font-mono">{activeTheme?.name}</span>
-              <FiChevronDown className="w-3 h-3 text-gray-400" />
-            </button>
-
-            <AnimatePresence>
-              {themeMenuOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                  transition={{ duration: 0.16 }}
-                  className="absolute right-0 mt-2 w-52 rounded-2xl bg-[#070d19]/95 backdrop-blur-xl border border-white/10 p-1.5 shadow-2xl z-50"
-                >
-                  {themeOptions.map((opt) => {
-                    const selected = themeMode === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          setThemeMode(opt.id);
-                          setThemeMenuOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors clickable ${
-                          selected
-                            ? "bg-teal-500/15 text-teal-300 border border-teal-400/25"
-                            : "text-gray-300 hover:bg-white/5 hover:text-white"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <span>{opt.emoji}</span>
-                          <span>{opt.name}</span>
-                        </span>
-                        {selected && <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />}
-                      </button>
-                    );
-                  })}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
           <a
             href={GITHUB_URL}
             target="_blank"
@@ -207,7 +142,7 @@ const Navbar = ({ themeMode, setThemeMode, activeTheme }) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="pointer-events-auto md:hidden mt-2 max-w-6xl mx-auto rounded-2xl bg-[#030712]/95 backdrop-blur-xl border border-white/10 p-4 shadow-2xl flex flex-col gap-1"
+            className="pointer-events-auto md:hidden mt-2 max-w-6xl mx-auto rounded-2xl bg-[#050b16]/98 border border-white/10 p-4 shadow-2xl flex flex-col gap-1"
           >
             {links.map((link) => {
               const isActive = activeId === link.id;
@@ -229,29 +164,6 @@ const Navbar = ({ themeMode, setThemeMode, activeTheme }) => {
                 </a>
               );
             })}
-
-            {/* Mobile Theme Picker */}
-            <div className="mt-2 pt-3 border-t border-white/10">
-              <p className="text-[11px] font-mono uppercase tracking-wider text-gray-500 px-2 mb-2">
-                Occasion Theme ({activeTheme?.emoji} {activeTheme?.name})
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {themeOptions.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setThemeMode(opt.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                      themeMode === opt.id
-                        ? "bg-teal-500/15 border-teal-400/40 text-teal-300"
-                        : "bg-white/[0.03] border-white/10 text-gray-300"
-                    }`}
-                  >
-                    {opt.emoji} {opt.id === "auto" ? "Auto" : opt.name}
-                  </button>
-                ))}
-              </div>
-            </div>
 
             <div className="mt-3 pt-3 border-t border-white/10 flex items-center gap-2">
               <a
