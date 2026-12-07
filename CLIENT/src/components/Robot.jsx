@@ -1,17 +1,18 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { getLargeAssetUrl } from "../utils/assetUrl";
+
+const MODEL_URL = getLargeAssetUrl("models/combat_robot.glb");
 
 const Robot = () => {
   const group = useRef();
-  const { scene } = useGLTF("./models/combat_robot.glb");
+  const { scene } = useGLTF(MODEL_URL);
 
-  // Track mouse movement
   useFrame(({ mouse }) => {
     if (group.current) {
-      // Smoothly rotate head based on mouse position
-      group.current.rotation.y = mouse.x * 0.8; // left-right
-      group.current.rotation.x = -mouse.y * 0.5; // up-down
+      group.current.rotation.y = mouse.x * 0.8;
+      group.current.rotation.x = -mouse.y * 0.5;
     }
   });
 
