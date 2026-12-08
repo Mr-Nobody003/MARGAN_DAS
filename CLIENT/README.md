@@ -1,12 +1,43 @@
-# React + Vite
+# Portfolio Frontend (`CLIENT`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Modern, responsive React + Vite frontend for **Margan Das's** portfolio.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Framework**: React 19, Vite 7
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`), `Inter` / `Outfit` / `JetBrains Mono`
+- **Motion & Scrolling**: Framer Motion, Lenis (desktop fine-pointer momentum scrolling)
+- **3D & Visuals**: `@splinetool/react-spline`, Three.js (`@react-three/fiber`, `@react-three/drei`), `react-snowfall`, `react-spinners`, `react-icons`
+- **Analytics**: `@vercel/analytics`
 
-## Expanding the ESLint configuration
+## Directory Layout
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```text
+CLIENT/
+├── public/
+│   ├── legacy_icons/      # Backed-up original favicon & manifest icons
+│   ├── models/            # 3D GLB assets (served via GitHub raw on Cloudflare Pages)
+│   ├── favicon.svg        # Vector Neon ASCII "M" favicon
+│   ├── og-preview.jpg     # 1200x630 Open Graph / WhatsApp link preview
+│   ├── robot.splinecode   # Interactive 3D Hero scene
+│   └── site.webmanifest   # Dark-mode PWA manifest
+└── src/
+    ├── assets/            # Portrait & organization logos (NITA, NIC, ONGC)
+    ├── components/        # Navbar, Hero, About, Experience, Projects, Skills, Contact, Footer, Loader, SplashScreen, CustomCursor, SeasonalOverlay
+    ├── hooks/             # useMediaQuery responsive hook
+    ├── themes/            # Date-driven seasonal theme registry (seasonalConfig.js)
+    └── utils/             # getLargeAssetUrl helper for Cloudflare Pages builds
+```
+
+## Scripts
+
+```bash
+npm run dev      # Start Vite dev server (--host)
+npm run build    # Production build into dist/ with manualChunks splitting
+npm run preview  # Preview dist/ locally
+npm run lint     # Run ESLint
+```
+
+## Large Asset Handling (Cloudflare Pages)
+
+Cloudflare Pages enforces a 25 MiB per-file asset limit. When `CF_PAGES=1` (automatically set by Cloudflare Pages) or `EXCLUDE_LARGE_ASSETS=true` is present during `npm run build`, `vite.config.js` removes any output file in `dist/` exceeding 24 MiB (`models/combat_robot.glb`), and `getLargeAssetUrl` resolves those paths to GitHub raw (`main` branch).
