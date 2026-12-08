@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { FiMapPin, FiCalendar, FiExternalLink, FiFileText } from "react-icons/fi";
 import nicLogo from "../assets/nic_logo.png";
 import ongcLogo from "../assets/ongc_logo.png";
+import nitaLogo from "../assets/nita_logo.png";
 import ConvergingHeading from "./ConvergingHeading";
 import { useMediaQuery } from "../hooks/useBreakpoint";
 
@@ -13,7 +14,8 @@ const experiences = [
     duration: "Oct 5, 2026 – Present",
     location: "Agartala, Tripura",
     isCurrent: true,
-    badge: "NIT",
+    logo: nitaLogo,
+    logoFramed: true,
     description: [
       <>
         Currently serving as a{" "}
@@ -103,12 +105,18 @@ const CardBody = ({ exp }) => (
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
         <div className="flex items-center gap-4">
           {exp.logo ? (
-            <div className="w-12 h-12 rounded-xl bg-white/95 p-1.5 flex items-center justify-center border border-white/20 shrink-0 shadow-sm">
+            <div
+              className={`w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center border border-white/20 shrink-0 shadow-sm ${
+                exp.logoFramed ? "bg-white/95 p-1" : "bg-white/10"
+              }`}
+            >
               <img
                 src={exp.logo}
                 alt={exp.company}
                 loading="lazy"
-                className="max-w-full max-h-full object-contain"
+                className={`w-full h-full ${
+                  exp.logoFramed ? "object-contain" : "object-cover"
+                }`}
               />
             </div>
           ) : (

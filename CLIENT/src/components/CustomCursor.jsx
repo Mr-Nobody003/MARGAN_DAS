@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 const CustomCursor = () => {
-  const [isMobile, setIsMobile] = useState(true);
+  const [hasFinePointer, setHasFinePointer] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -16,62 +16,74 @@ const CustomCursor = () => {
   const glowY = useSpring(cursorY, glowSpring);
 
   useEffect(() => {
-    if (window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) {
-      return;
-    }
-    setIsMobile(false);
+    // Match exact CSS `@media (pointer: fine)` rule instead of `"ontouchstart" in window`
+    // so touch-capable Windows laptops still show the custom cursor when using a mouse/trackpad.
+    const mql = window.matchMedia("(pointer: fine)");
+    const syncPointerCapability = () => setHasFinePointer(mql.matches);
+    syncPointerCapability();
+    mql.addEventListener("change", syncPointerCapability);
 
-    const handleMouseMove = (e) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
+    const updatePosition = (x, y) => {
+      cursorX.set(x);
+      cursorY.set(y);
       setIsVisible(true);
     };
 
-    const handleMouseLeave = (e) => {
-      if (
-        e.clientY <= 0 ||
-        e.clientX <= 0 ||
-        e.clientX >= window.innerWidth ||
-        e.clientY >= window.innerHeight
-      ) {
+    const handlePointerMove = (e) => {
+      if (e.pointerType === "touch") {
+        setIsVisible(false);
+        return;
+      }
+      updatePosition(e.clientX, e.clientY);
+    };
+
+    const handleMouseMove = (e) => {
+      updatePosition(e.clientX, e.clientY);
+    };
+
+    const handlePointerOver = (e) => {
+      const target = e.target;
+      if (target && typeof target.closest === "function") {
+        const isClickable = target.closest('a, button, [role="button"], .clickable');
+        setIsHovering(!!isClickable);
+      }
+    };
+
+    const handleRootMouseLeave = (e) => {
+      // Only hide when pointer genuinely exits the browser viewport
+      if (!e.relatedTarget) {
         setIsVisible(false);
       }
     };
 
-    const handleDocumentMouseLeave = (e) => {
-      if (e.relatedTarget === null) {
-        setIsVisible(false);
-      }
-    };
+    const handleWindowBlur = () => setIsVisible(false);
+    const handleMouseEnter = (e) => updatePosition(e.clientX, e.clientY);
 
-    const handleMouseEnter = () => setIsVisible(true);
-
-    const handleMouseOver = (e) => {
-      const isClickable = e.target.closest('a, button, [role="button"], .clickable');
-      setIsHovering(!!isClickable);
-    };
-
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    document.addEventListener("mouseleave", handleDocumentMouseLeave);
-    document.documentElement.addEventListener("mouseleave", handleMouseLeave);
+    // Capture phase prevents <Spline> canvas or interactive widgets from swallowing events
+    window.addEventListener("pointermove", handlePointerMove, { capture: true, passive: true });
+    window.addEventListener("mousemove", handleMouseMove, { capture: true, passive: true });
+    window.addEventListener("pointerover", handlePointerOver, { capture: true, passive: true });
+    window.addEventListener("blur", handleWindowBlur);
+    document.documentElement.addEventListener("mouseleave", handleRootMouseLeave);
     document.documentElement.addEventListener("mouseenter", handleMouseEnter);
-    document.addEventListener("mouseover", handleMouseOver, { passive: true });
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleDocumentMouseLeave);
-      document.documentElement.removeEventListener("mouseleave", handleMouseLeave);
+      mql.removeEventListener("change", syncPointerCapability);
+      window.removeEventListener("pointermove", handlePointerMove, { capture: true });
+      window.removeEventListener("mousemove", handleMouseMove, { capture: true });
+      window.removeEventListener("pointerover", handlePointerOver, { capture: true });
+      window.removeEventListener("blur", handleWindowBlur);
+      document.documentElement.removeEventListener("mouseleave", handleRootMouseLeave);
       document.documentElement.removeEventListener("mouseenter", handleMouseEnter);
-      document.removeEventListener("mouseover", handleMouseOver);
     };
   }, [cursorX, cursorY]);
 
-  if (isMobile) return null;
+  if (!hasFinePointer) return null;
 
   return (
     <div
       className="fixed inset-0 pointer-events-none z-[9999]"
-      style={{ opacity: isVisible ? 1 : 0, transition: "opacity 0.15s ease" }}
+      style={{ opacity: isVisible ? 1 : 0, transition: "opacity 0.12s ease" }}
       aria-hidden="true"
     >
       {/* Ultra-responsive Glow Halo */}
