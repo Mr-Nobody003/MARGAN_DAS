@@ -7,6 +7,7 @@ Personal portfolio of **Margan Das** — B.Tech Computer Science graduate (Class
 - **Custom Domain**: [https://www.margandas.in](https://www.margandas.in/)
 - **Vercel**: [https://margan-das.vercel.app](https://margan-das.vercel.app)
 - **GitHub Pages**: [https://mr-nobody003.github.io/MARGAN_DAS/](https://mr-nobody003.github.io/MARGAN_DAS/)
+- **Cloudflare**: [https://margan-das.pages.dev](https://margan-das.pages.dev)
 
 ## Highlights & Features
 
@@ -26,7 +27,9 @@ Personal portfolio of **Margan Das** — B.Tech Computer Science graduate (Class
 
 ```text
 MARGAN_DAS/
-├── .github/workflows/deploy.yml   # GitHub Pages CI/CD workflow
+├── .github/workflows/
+│   ├── deploy.yml                 # GitHub Pages CI/CD workflow
+│   └── cloudflare-deployment.yml  # Registers Cloudflare Pages in GitHub Deployments
 ├── CLIENT/                        # React + Vite + Tailwind CSS v4 frontend
 ├── SERVER/                        # C++ Crow + SQLite3 REST API (see SERVER/README.md)
 └── DATABASE/                      # Database assets

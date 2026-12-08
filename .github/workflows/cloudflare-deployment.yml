@@ -1,0 +1,48 @@
+name: Register Cloudflare Pages Deployment
+
+on:
+  check_run:
+    types: [completed]
+
+permissions:
+  deployments: write
+
+jobs:
+  register-deployment:
+    if: >-
+      startsWith(github.event.check_run.name, 'Cloudflare Pages') &&
+      github.event.check_run.conclusion == 'success' &&
+      github.event.check_run.check_suite.head_branch == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create GitHub Deployment for Cloudflare Pages
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const checkRun = context.payload.check_run;
+
+            const deployment = await github.rest.repos.createDeployment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: checkRun.head_sha,
+              environment: 'cloudflare-pages',
+              auto_merge: false,
+              required_contexts: [],
+              description: 'Mirrored from Cloudflare Pages check run',
+            });
+
+            const statusPayload = {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: deployment.data.id,
+              state: 'success',
+              environment_url: 'https://margan-das.pages.dev',
+              description: 'Cloudflare Pages deployment succeeded',
+            };
+
+            if (checkRun.details_url) {
+              statusPayload.log_url = checkRun.details_url;
+            }
+
+            await github.rest.repos.createDeploymentStatus(statusPayload);
+
